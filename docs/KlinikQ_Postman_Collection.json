@@ -1,0 +1,238 @@
+{
+  "info": {
+    "name": "KlinikQ RESTful API v1",
+    "_postman_id": "a1b2c3d4-klinikq-v1",
+    "description": "Koleksi Postman untuk API KlinikQ - Reservasi Poliklinik (UAS Rekayasa Web).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@klinikq.test\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/v1/login", "host": ["{{base_url}}"], "path": ["api", "v1", "login"] }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Login berhasil.\",\n  \"data\": {\n    \"token\": \"1|abcdef...\",\n    \"token_type\": \"Bearer\",\n    \"user\": { \"id\": 1, \"name\": \"Admin KlinikQ\", \"email\": \"admin@klinikq.test\", \"role\": \"admin\" }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "2. Login Pasien",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"budi@klinikq.test\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/v1/login", "host": ["{{base_url}}"], "path": ["api", "v1", "login"] }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Login berhasil.\",\n  \"data\": {\n    \"token\": \"2|xyz123...\",\n    \"token_type\": \"Bearer\",\n    \"user\": { \"id\": 3, \"name\": \"Budi Santoso\", \"email\": \"budi@klinikq.test\", \"role\": \"pasien\" }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "3. Daftar Poli dan Dokter",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/poli", "host": ["{{base_url}}"], "path": ["api", "v1", "poli"] }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Daftar poli berhasil diambil.\",\n  \"data\": [ { \"id\": 1, \"kode_poli\": \"POLI-UMM\", \"nama_poli\": \"Poli Umum\" } ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "4. Daftar Reservasi (Filter & Pagination)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/reservasi?status=menunggu&page=1",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "reservasi"],
+          "query": [
+            { "key": "status", "value": "menunggu" },
+            { "key": "page", "value": "1" }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Daftar reservasi berhasil diambil.\",\n  \"data\": { \"items\": [], \"meta\": { \"current_page\": 1, \"last_page\": 1, \"per_page\": 10, \"total\": 3 } }\n}"
+        }
+      ]
+    },
+    {
+      "name": "5. Buat Reservasi Baru (Pasien)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "jadwal_dokter_id", "value": "1", "type": "text" },
+            { "key": "tanggal_kunjungan", "value": "2026-12-28", "type": "text" },
+            { "key": "keluhan", "value": "Demam sejak kemarin malam", "type": "text" }
+          ]
+        },
+        "url": { "raw": "{{base_url}}/api/v1/reservasi", "host": ["{{base_url}}"], "path": ["api", "v1", "reservasi"] }
+      },
+      "response": [
+        {
+          "name": "201 Created",
+          "status": "Created",
+          "code": 201,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Reservasi berhasil dibuat.\",\n  \"data\": { \"id\": 11, \"kode_reservasi\": \"RSV-20261220-AB12C\", \"status\": \"menunggu\" }\n}"
+        }
+      ]
+    },
+    {
+      "name": "6. Detail Reservasi",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/reservasi/1", "host": ["{{base_url}}"], "path": ["api", "v1", "reservasi", "1"] }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Detail reservasi berhasil diambil.\",\n  \"data\": { \"id\": 1, \"kode_reservasi\": \"RSV-2026-0001\", \"status\": \"menunggu\" }\n}"
+        }
+      ]
+    },
+    {
+      "name": "7. Ubah Keluhan Reservasi",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"keluhan\": \"Demam disertai batuk kering\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/v1/reservasi/1", "host": ["{{base_url}}"], "path": ["api", "v1", "reservasi", "1"] }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Reservasi berhasil diperbarui.\",\n  \"data\": { \"id\": 1, \"keluhan\": \"Demam disertai batuk kering\" }\n}"
+        }
+      ]
+    },
+    {
+      "name": "8. Ubah Status Reservasi (Aturan Bisnis - Admin)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"dikonfirmasi\",\n  \"catatan_admin\": \"Harap datang 15 menit sebelum jadwal.\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/v1/reservasi/1/status", "host": ["{{base_url}}"], "path": ["api", "v1", "reservasi", "1", "status"] }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Status reservasi berhasil diperbarui.\",\n  \"data\": { \"id\": 1, \"status\": \"dikonfirmasi\" }\n}"
+        }
+      ]
+    },
+    {
+      "name": "9. Hapus Reservasi",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/reservasi/1", "host": ["{{base_url}}"], "path": ["api", "v1", "reservasi", "1"] }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Reservasi berhasil dihapus.\",\n  \"data\": null\n}"
+        }
+      ]
+    },
+    {
+      "name": "10. Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": { "raw": "{{base_url}}/api/v1/logout", "host": ["{{base_url}}"], "path": ["api", "v1", "logout"] }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"message\": \"Logout berhasil.\",\n  \"data\": null\n}"
+        }
+      ]
+    }
+  ]
+}
