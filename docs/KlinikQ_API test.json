@@ -1,8 +1,7 @@
 {
   "info": {
-    "name": "KlinikQ RESTful API v1",
+    "name": "RESTful API - KlinikQ",
     "_postman_id": "a1b2c3d4-klinikq-v1",
-    "description": "Koleksi Postman untuk API KlinikQ - Reservasi Poliklinik (UAS Rekayasa Web).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
