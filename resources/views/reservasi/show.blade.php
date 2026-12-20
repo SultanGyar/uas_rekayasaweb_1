@@ -16,7 +16,7 @@
         <tbody>
             <tr>
                 <th style="width: 200px;">Pasien</th>
-                <td>{{ $reservasi->pasien->nama_lengkap }} (NIK: {{ $reservasi->pasien->nik }})</td>
+                <td>{{ $reservasi->pasien->nama_lengkap }} - NIK {{ $reservasi->pasien->nik }}</td>
             </tr>
             <tr>
                 <th>Poli</th>
@@ -28,7 +28,7 @@
             </tr>
             <tr>
                 <th>Tanggal Kunjungan</th>
-                <td>{{ $reservasi->tanggal_kunjungan->format('d/m/Y') }} ({{ $reservasi->jadwalDokter->hari }}, {{ substr($reservasi->jadwalDokter->jam_mulai, 0, 5) }} - {{ substr($reservasi->jadwalDokter->jam_selesai, 0, 5) }})</td>
+                <td>{{ $reservasi->tanggal_kunjungan->format('d/m/Y') }} &middot; {{ $reservasi->jadwalDokter->hari }}, {{ substr($reservasi->jadwalDokter->jam_mulai, 0, 5) }} - {{ substr($reservasi->jadwalDokter->jam_selesai, 0, 5) }}</td>
             </tr>
             <tr>
                 <th>Keluhan</th>
@@ -71,7 +71,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="catatan_admin">Catatan Admin (Opsional)</label>
+                        <label for="catatan_admin">Catatan Admin, opsional</label>
                         <input type="text" id="catatan_admin" name="catatan_admin" class="form-control" value="{{ old('catatan_admin', $reservasi->catatan_admin) }}">
                     </div>
                 </div>

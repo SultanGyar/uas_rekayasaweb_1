@@ -14,7 +14,7 @@
                 <option value="">-- Pilih Dokter --</option>
                 @foreach($dokter as $d)
                     <option value="{{ $d->id }}" {{ old('dokter_id') == $d->id ? 'selected' : '' }}>
-                        {{ $d->nama_dokter }} ({{ $d->poli->nama_poli }})
+                        {{ $d->nama_dokter }} - {{ $d->poli->nama_poli }}
                     </option>
                 @endforeach
             </select>

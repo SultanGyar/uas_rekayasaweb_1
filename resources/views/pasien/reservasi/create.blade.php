@@ -14,7 +14,7 @@
                 <option value="">-- Pilih Poli & Dokter --</option>
                 @foreach($jadwal as $j)
                     <option value="{{ $j->id }}" {{ old('jadwal_dokter_id') == $j->id ? 'selected' : '' }}>
-                        {{ $j->dokter->poli->nama_poli }} - {{ $j->dokter->nama_dokter }} ({{ $j->hari }}, {{ substr($j->jam_mulai, 0, 5) }}-{{ substr($j->jam_selesai, 0, 5) }} | Kuota: {{ $j->dokter->kuota_harian }}/hari)
+                        {{ $j->dokter->poli->nama_poli }} - {{ $j->dokter->nama_dokter }} | {{ $j->hari }}, {{ substr($j->jam_mulai, 0, 5) }}-{{ substr($j->jam_selesai, 0, 5) }} | Kuota: {{ $j->dokter->kuota_harian }}/hari
                     </option>
                 @endforeach
             </select>
@@ -34,7 +34,7 @@
         </div>
 
         <div class="form-group">
-            <label for="surat_rujukan">Surat Rujukan (Opsional, PDF/JPG maks. 2 MB)</label>
+            <label for="surat_rujukan">Surat Rujukan, opsional, PDF/JPG maks. 2 MB</label>
             <input type="file" id="surat_rujukan" name="surat_rujukan" class="form-control" accept=".pdf,.jpg,.jpeg">
             @error('surat_rujukan')<div class="error-text">{{ $message }}</div>@enderror
         </div>

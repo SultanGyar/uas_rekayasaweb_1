@@ -30,7 +30,7 @@
                 </div>
 
                 <div class="nav-user">
-                    <span>{{ auth()->user()->name }} ({{ ucfirst(auth()->user()->role) }})</span>
+                    <span>{{ auth()->user()->name }} &middot; {{ ucfirst(auth()->user()->role) }}</span>
                     <form action="{{ route('logout') }}" method="POST" style="margin:0;">
                         @csrf
                         <button type="submit" class="btn-link-light">Keluar</button>

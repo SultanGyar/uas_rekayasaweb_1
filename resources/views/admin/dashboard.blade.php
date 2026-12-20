@@ -29,7 +29,7 @@
 
 <div class="card">
     <div class="card-header">
-        <h2>Reservasi Terbaru (via REST API)</h2>
+        <h2>Reservasi Terbaru</h2>
         <div class="actions-inline">
             <select id="filterStatus" class="form-control" style="width: auto;">
                 <option value="">Semua Status</option>

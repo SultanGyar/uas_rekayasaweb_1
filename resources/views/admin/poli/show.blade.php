@@ -5,7 +5,7 @@
 @section('content')
 <div class="card">
     <div class="card-header">
-        <h1>{{ $poli->nama_poli }} ({{ $poli->kode_poli }})</h1>
+        <h1>{{ $poli->nama_poli }} - {{ $poli->kode_poli }}</h1>
         <a href="{{ route('admin.poli.index') }}" class="btn btn-secondary">Kembali</a>
     </div>
     <p>{{ $poli->deskripsi ?: 'Tidak ada deskripsi.' }}</p>

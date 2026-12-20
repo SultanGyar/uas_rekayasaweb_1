@@ -17,7 +17,7 @@
                 @error('name')<div class="error-text">{{ $message }}</div>@enderror
             </div>
             <div class="form-group">
-                <label for="nik">NIK (16 Digit)</label>
+                <label for="nik">NIK 16 Digit</label>
                 <input type="text" id="nik" name="nik" class="form-control" value="{{ old('nik') }}" maxlength="16" required>
                 @error('nik')<div class="error-text">{{ $message }}</div>@enderror
             </div>
