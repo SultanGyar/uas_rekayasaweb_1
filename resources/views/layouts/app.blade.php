@@ -10,7 +10,9 @@
 <body>
     <nav class="navbar">
         <div class="navbar-inner">
-            <a href="{{ url('/') }}" class="brand">KlinikQ</a>
+            <a href="{{ url('/') }}" class="brand">
+                <img src="{{ asset('images/logo-klinikq.png') }}" alt="KlinikQ" class="brand-logo">
+            </a>
 
             @auth
                 <div class="nav-links">

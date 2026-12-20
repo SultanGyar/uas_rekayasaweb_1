@@ -4,8 +4,9 @@
 
 @section('content')
 <div class="card auth-box">
-    <h1>Masuk ke KlinikQ</h1>
-    <p class="text-muted" style="margin-bottom: 16px;">Sistem Reservasi Poliklinik</p>
+    <img src="{{ asset('images/logo-klinikq.png') }}" alt="KlinikQ" class="auth-logo">
+    <h1 style="text-align: center;">Masuk ke KlinikQ</h1>
+    <p class="text-muted" style="margin-bottom: 16px; text-align: center;">Sistem Reservasi Poliklinik</p>
 
     <form action="{{ route('login') }}" method="POST">
         @csrf
