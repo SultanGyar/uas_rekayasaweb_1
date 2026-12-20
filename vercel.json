@@ -18,6 +18,8 @@
   "env": {
     "APP_ENV": "production",
     "APP_DEBUG": "false",
+    "APP_URL": "https://uas-rekayasaweb-1.vercel.app",
+    "SANCTUM_STATEFUL_DOMAINS": "uas-rekayasaweb-1.vercel.app,localhost,127.0.0.1",
     "APP_CONFIG_CACHE": "/tmp/config.php",
     "APP_EVENTS_CACHE": "/tmp/events.php",
     "APP_PACKAGES_CACHE": "/tmp/packages.php",
