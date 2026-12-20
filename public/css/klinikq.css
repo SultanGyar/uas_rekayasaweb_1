@@ -308,6 +308,16 @@ th {
     color: #ffffff;
 }
 
+.pagination li.disabled span {
+    color: #94a3b8;
+    background-color: #f8fafc;
+}
+
+.pagination svg {
+    width: 14px;
+    height: 14px;
+}
+
 .auth-box {
     max-width: 440px;
     margin: 40px auto;
