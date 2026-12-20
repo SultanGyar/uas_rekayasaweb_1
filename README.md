@@ -1,58 +1,93 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KlinikQ – Reservasi Poliklinik
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Proyek Ujian Akhir Semester (UAS) Mata Kuliah Rekayasa Web — Program Studi Sistem Informasi S-1, Fakultas Ilmu Komputer, Universitas Pamulang.
 
-## About Laravel
+- **Tema (Digit NIM 1):** KlinikQ – Reservasi Poliklinik
+- **Nama Proyek:** `uas_rekayasaweb_1`
+- **Framework:** Laravel 13 + Laravel Sanctum
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Daftar Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. **Basis Data & Eloquent ORM:** 6 tabel (`users`, `poli`, `dokter`, `jadwal_dokter`, `pasien`, `reservasi`) dengan relasi `hasOne`, `hasMany`, `belongsTo`, dan `hasManyThrough`, serta *eager loading*. ERD tersedia di `docs/erd.png`.
+2. **Autentikasi & Otorisasi Multi-Role:** Registrasi pasien (otomatis membuat profil `pasien`), login dengan *rate limiting*, logout, pemisahan akses role (`admin` dan `pasien`) via `RoleMiddleware` dan `ReservasiPolicy`.
+3. **CRUD & Modul Inti:**
+   - Manajemen Poli, Dokter, Jadwal Dokter, dan Reservasi (Admin).
+   - Pembuatan, perubahan keluhan/rujukan, dan pembatalan reservasi (Pasien).
+   - Upload berkas `surat_rujukan` (PDF/JPG, maks. 2 MB) ke disk privat (`local`) dengan penghapusan berkas lama otomatis dan kontrol akses unduh.
+4. **Aturan Bisnis Khusus (berbasis `DB::transaction`):**
+   - Satu slot jadwal dokter pada tanggal yang sama tidak boleh dipesan ganda.
+   - Kuota pasien harian per dokter dibatasi sesuai `kuota_harian`.
+   - Status reservasi berjalan berurutan: `menunggu` -> `dikonfirmasi` -> `selesai` / `batal`.
+5. **RESTful API v1 & Integrasi:** Endpoint `/api/v1/*` berautentikasi Sanctum dengan `API Resource`, terintegrasi pada Dashboard Admin via `fetch()`, serta koleksi Postman di `docs/KlinikQ_Postman_Collection.json`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Akun Uji
 
-## Learning Laravel
+| Role | Email | Kata Sandi |
+| --- | --- | --- |
+| Admin | `admin@klinikq.test` | `password123` |
+| Admin 2 | `petugas@klinikq.test` | `password123` |
+| Pasien | `budi@klinikq.test` | `password123` |
+| Pasien 2 | `siti@klinikq.test` | `password123` |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Langkah Instalasi Lokal
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Masuk ke folder proyek dan pasang dependensi:
+   ```bash
+   composer install
+   ```
+2. Salin file `.env` jika belum ada, lalu buat application key:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   *(Secara default `.env` menggunakan SQLite agar langsung berjalan. Untuk MySQL/MariaDB di XAMPP/Laragon, ubah `DB_CONNECTION=mysql`, `DB_DATABASE=klinikq`, `DB_USERNAME=root`, dan `DB_PASSWORD=`)*
+3. Jalankan migrasi dan seeder:
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+4. Jalankan server lokal:
+   ```bash
+   php artisan serve
+   ```
+5. Jalankan pengujian otomatis:
+   ```bash
+   php artisan test
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Analisis Keamanan Aplikasi
 
-## Agentic Development
+| Ancaman / Kontrol | Implementasi di Aplikasi | Letak Kode |
+| --- | --- | --- |
+| **CSRF** | Seluruh form HTML menyertakan direktif `@csrf`; middleware `web` memverifikasi token CSRF pada setiap POST/PUT/PATCH/DELETE. | `resources/views/auth/login.blade.php`, `resources/views/pasien/reservasi/create.blade.php`, `resources/views/layouts/app.blade.php` |
+| **XSS (Cross-Site Scripting)** | Output Blade dirender menggunakan kurung kurawal ganda `{{ ... }}` yang otomatis melakukan HTML escaping; rendering tabel API di dashboard menggunakan `textContent` (`escapeHtml`). | `resources/views/reservasi/show.blade.php`, `resources/views/admin/dashboard.blade.php` |
+| **SQL Injection** | Seluruh query database menggunakan Eloquent ORM dan *parameter binding* (tanpa string SQL mentah). | `app/Http/Controllers/Admin/PoliController.php`, `app/Services/ReservasiService.php` |
+| **Password Hashing** | Kata sandi di-hash menggunakan `Hash::make()` (Bcrypt) dan cast `'hashed'` pada model `User`. | `app/Http/Controllers/AuthController.php`, `app/Models/User.php` |
+| **Mass Assignment** | Seluruh model mendefinisikan properti `protected $fillable` secara eksplisit. | `app/Models/User.php`, `app/Models/Poli.php`, `app/Models/Dokter.php`, `app/Models/Reservasi.php` |
+| **Brute Force / Rate Limiting** | Pembatasan percobaan login maksimal 5 kali per menit menggunakan `RateLimiter` pada web dan `throttle:5,1` pada API. | `app/Http/Controllers/AuthController.php`, `routes/api.php` |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Catatan Debugging (Gejala, Penyebab, Perbaikan)
+
+1. **Masalah 1 – Pengujian `ExampleTest` gagal dengan status 302**
+   - **Gejala:** Saat menjalankan `php artisan test`, `ExampleTest` mengharapkan status `200` pada route `/`, tetapi menerima `302`.
+   - **Penyebab:** Route `/` diarahkan ke halaman `/login` bagi pengunjung yang belum login (`guest`), sehingga menghasilkan redirect `302`.
+   - **Perbaikan:** Menyesuaikan assertion pada `tests/Feature/ExampleTest.php` menjadi `assertStatus(302)` dan `assertRedirect(route('login'))`.
+2. **Masalah 2 – Potensi N+1 Query pada daftar reservasi**
+   - **Gejala:** Menampilkan nama pasien, poli, dan dokter di halaman daftar reservasi berpotensi memicu query berulang per baris.
+   - **Penyebab:** Akses relasi `$r->pasien` dan `$r->jadwalDokter->dokter->poli` tanpa *eager loading*.
+   - **Perbaikan:** Menambahkan `with(['pasien', 'jadwalDokter.dokter.poli'])` pada `ReservasiController` (web dan API) serta `DashboardController`.
+3. **Masalah 3 – Potensi bentrok slot dan kuota saat pemesanan bersamaan**
+   - **Gejala:** Dua pasien yang memesan slot yang sama secara bersamaan berisiko lolos validasi jika hanya dicek tanpa penguncian baris.
+   - **Penyebab:** Pengecekan kuota dan slot berada di luar transaksi database.
+   - **Perbaikan:** Membungkus logika pemesanan dan perubahan status di `app/Services/ReservasiService.php` ke dalam `DB::transaction()` dengan `lockForUpdate()`.
+
+## Konfigurasi & Simulasi Deployment Produksi
+
+File `.env.production.example` disediakan sebagai acuan konfigurasi produksi (`APP_ENV=production`, `APP_DEBUG=false`). Sebelum rilis ke server/VPS:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install --no-dev --optimize-autoloader
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan migrate --force
 ```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
